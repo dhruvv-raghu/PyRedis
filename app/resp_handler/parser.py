@@ -1,4 +1,4 @@
-from bulk_string import parse_resp_bulk_string
+from app.resp_handler.bulk_string import parse_resp_bulk_string
 
 def parse_resp(data):
     """
