@@ -1,6 +1,6 @@
 #functions/set.py
 
-from registry import register_command
+from app.functions.registry import register_command
 import time
 import storage #noqa
 

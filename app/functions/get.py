@@ -1,7 +1,7 @@
 # functions/get.py
 
 import time
-from .registry import register_command
+from app.functions.registry import register_command
 import storage
 
 

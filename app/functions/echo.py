@@ -1,4 +1,4 @@
-from registry import register_command
+from app.functions.registry import register_command
 
 @register_command('echo')
 def handle_echo(connection, args):
