@@ -2,7 +2,7 @@
 
 from app.functions.registry import register_command
 import time
-import storage #noqa
+import app.storage #noqa
 
 @register_command('set')
 def handle_set(connection, args):
