@@ -13,7 +13,6 @@ def handle_get(connection, args):
 
     key = args[0]
 
-    # Acquire the lock to safely read (and possibly delete)
     with storage.DATA_LOCK:
         item = storage.DATA_STORE.get(key)
 
@@ -24,15 +23,11 @@ def handle_get(connection, args):
 
         value, expiry_timestamp = item
 
-        # --- Expiry Check ---
-        # This is "passive expiration"
         if expiry_timestamp and time.time() > expiry_timestamp:
             # Key has expired! Delete it and return Null.
             del storage.DATA_STORE[key]
             connection.send(b"$-1\r\n")
             return
 
-        # --- Key is valid ---
-        # Send the value as a RESP Bulk String
         response = f"${len(value)}\r\n{value}\r\n"
         connection.send(response.encode('utf-8'))

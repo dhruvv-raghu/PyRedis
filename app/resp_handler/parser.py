@@ -8,13 +8,12 @@ def parse_resp(data):
         return None, data
 
     if data.startswith(b'*'):
-        # --- Array Parsing ---
         try:
             first_line_end = data.index(b'\r\n')
-            first_line = data[1:first_line_end]  # e.g., b'2'
+            first_line = data[1:first_line_end]
             rest = data[first_line_end + 2:]
 
-            num_args = int(first_line)  # <--- FIX 1
+            num_args = int(first_line)
         except (ValueError, IndexError):
             return None, data  # Incomplete data
 
@@ -31,13 +30,12 @@ def parse_resp(data):
         return args, rest
 
     else:
-        # --- Inline Command Parsing (for clients like telnet) ---
         try:
             first_line_end = data.index(b'\r\n')
-            first_line = data[:first_line_end]  # <--- FIX 3
+            first_line = data[:first_line_end]
             rest = data[first_line_end + 2:]
 
             parts = [p.encode('utf-8') for p in first_line.decode('utf-8').split()]
             return parts, rest
         except (ValueError, IndexError):
-            return None, data  # Incomplete
+            return None, data

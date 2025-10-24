@@ -30,6 +30,15 @@ def handle_set(connection, args):
             except ValueError:
                 connection.send(b"-ERR value is not an integer or out of range\r\n")
                 return
+        elif args[2].lower() == 'px' and len(args) == 4:
+            try:
+                expiry_seconds = int(args[3])/1000
+                if expiry_seconds <= 0:
+                    connection.send(b"-ERR invalid expire time in 'set' command\r\n")
+                expiry_timestamp = time.time() + expiry_seconds
+            except ValueError:
+                connection.send(b"-ERR value is not an integer or out of range\r\n")
+                return
         else:
             # Catches "SET a b c" or "SET a b EX"
             connection.send(b"-ERR syntax error\r\n")
