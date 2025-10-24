@@ -1,9 +1,8 @@
 import socket
 import threading
 
-import functions
-from resp_handler.parser import parse_resp
-from functions.registry import COMMANDS, handle_unknown
+from app.resp_handler.parser import parse_resp
+from app.functions.registry import COMMANDS, handle_unknown
 
 
 def handle_client(connection, address):
