@@ -36,7 +36,7 @@ def handle_client(connection, address):
                 args = parts[1:]
 
                 handler= COMMANDS.get(command, handle_unknown)
-                handler(command, args)
+                handler(connection, args)
           except(IOError, ConnectionResetError):
               break
 

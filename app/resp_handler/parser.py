@@ -1,52 +1,43 @@
+# app/resp_handler/parser.py (CORRECTED)
+
 from app.resp_handler.bulk_string import parse_resp_bulk_string
 
+
 def parse_resp(data):
-    """
-    Parses one RESP command from the beginning of `data` (bytes).
-
-    Returns:
-        (parsed_value, remaining_data_bytes)
-
-    `parsed_value` can be:
-        - A list of bytes (for Arrays)
-        - A single bytes object (for Bulk Strings)
-        - None (if data is incomplete)
-
-    `remaining_data_bytes` is the data left over after parsing.
-    """
     if not data:
         return None, data
 
     if data.startswith(b'*'):
+        # --- Array Parsing ---
         try:
-            data_first_end= data.index(b'\r\n')
-            first_data= data[1:data_first_end]
-            rest = data[data_first_end+2:]
+            first_line_end = data.index(b'\r\n')
+            first_line = data[1:first_line_end]  # e.g., b'2'
+            rest = data[first_line_end + 2:]
 
-            num_args = int(first_data[1:])
+            num_args = int(first_line)  # <--- FIX 1
         except (ValueError, IndexError):
-            return None, data
+            return None, data  # Incomplete data
 
         args = []
         for _ in range(num_args):
+            # Recursively parse each argument
             arg, rest = parse_resp_bulk_string(rest)
 
-            if args is None:
-                return None, data
+            if arg is None:  # <--- FIX 2
+                return None, data  # Incomplete data
 
             args.append(arg)
-        return args, rest
-    else:
-        try:
-            data_first_end= data.index(b'\r\n')
-            first_data= data[1:data_first_end]
-            rest = data[data_first_end+2:]
 
-            parts = [p.encode('utf-8') for p in first_data.decode('utf-8').split()]
+        return args, rest
+
+    else:
+        # --- Inline Command Parsing (for clients like telnet) ---
+        try:
+            first_line_end = data.index(b'\r\n')
+            first_line = data[:first_line_end]  # <--- FIX 3
+            rest = data[first_line_end + 2:]
+
+            parts = [p.encode('utf-8') for p in first_line.decode('utf-8').split()]
             return parts, rest
         except (ValueError, IndexError):
-            return None, data
-
-
-
-
+            return None, data  # Incomplete
