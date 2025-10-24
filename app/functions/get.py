@@ -2,7 +2,7 @@
 
 import time
 from app.functions.registry import register_command
-import storage
+import app.storage
 
 
 @register_command('get')
