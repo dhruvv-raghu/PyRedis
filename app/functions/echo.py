@@ -1,20 +1,19 @@
-from app.functions.registry import register_command
+# app/functions/echo.py
+
+from .registry import register_command
 
 @register_command('echo')
 def handle_echo(connection, args):
     """
-
-    :param connection: Takes in connection object
-    :param args: Arguments passed to the command
-    :return: Send argument back as RESP String
+    Handles the ECHO command.
     """
-
     if len(args) != 1:
+        # Real Redis returns an error if ECHO has 0 or >1 args
         connection.send(b"-ERR wrong number of arguments for 'echo' command\r\n")
         return
 
-    argument = args[0]
-    response = f"${len(argument)}/r/n{argument}/r/n"
+    # Send the argument back as a RESP Bulk String
+    # Example: $5\r\nhello\r\n
+    arg = args[0]
+    response = f"${len(arg)}\r\n{arg}\r\n"
     connection.send(response.encode('utf-8'))
-
-
