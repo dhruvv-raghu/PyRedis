@@ -12,7 +12,7 @@ def handle_lpop(connection, args):
     multi_pop = False
 
     if len(args) == 2:
-        is_multi_pop = True
+        multi_pop = True
         try:
             count = int(args[1])
             if count < 0:
@@ -38,11 +38,12 @@ def handle_lpop(connection, args):
             if multi_pop:
                 connection.send(b"*0\r\n")
             else:
-                connection.send(b"-1\r\n")
+                connection.send(b"$-1\r\n")
             return
 
         if count == 0 and multi_pop:
             connection.send(b"*0\r\n")
+            return
 
         num_to_pop = min(count, len(my_list))
         popped = my_list[:num_to_pop]
