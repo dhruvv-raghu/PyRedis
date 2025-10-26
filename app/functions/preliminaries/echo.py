@@ -1,4 +1,4 @@
-# app/functions/echo.py
+# app/functions/preliminaries/echo.py
 
 from app.functions.registry import register_command
 
@@ -8,7 +8,6 @@ def handle_echo(connection, args):
     Handles the ECHO command.
     """
     if len(args) != 1:
-        # Real Redis returns an error if ECHO has 0 or >1 args
         connection.send(b"-ERR wrong number of arguments for 'echo' command\r\n")
         return
 

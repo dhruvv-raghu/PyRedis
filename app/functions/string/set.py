@@ -7,7 +7,6 @@ import app.storage as storage
 
 @register_command('set')
 def handle_set(connection, args):
-    # This check allows 2 or more arguments.
     if len(args) < 2:
         connection.send(b"-ERR wrong number of arguments for 'set' command\r\n")
         return
@@ -16,8 +15,6 @@ def handle_set(connection, args):
     value = args[1]
     expiry_timestamp = None
 
-    # --- Parse options (like EX) ---
-    # This block is only entered if there are *more* than 2 args
     if len(args) > 2:
         if args[2].lower() == 'ex' and len(args) == 4:
             try:

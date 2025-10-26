@@ -1,6 +1,7 @@
 # functions/__init__.py
 
-from . import ping
-from . import echo
-from . import get
-from . import set
+from .preliminaries import echo, ping
+from .string import get, set
+from list import lpush, rpush
+
+
