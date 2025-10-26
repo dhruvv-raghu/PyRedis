@@ -1,6 +1,5 @@
 # functions/get.py
 
-import time
 from app.functions.registry import register_command
 import app.storage as storage
 
