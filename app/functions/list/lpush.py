@@ -21,9 +21,9 @@ def handle_lpush(connection, args):
             else:
                 return
 
-    for value in reversed(values):
-        entry.value.insert(0, value)
+        for value in reversed(values):
+            entry.value.insert(0, value)
 
-    new_length = len(entry.value)
+        new_length = len(entry.value)
 
-    connection.send(f':{new_length}\r\n').encode('utf-8')
+    connection.send(f':{new_length}\r\n'.encode('utf-8'))

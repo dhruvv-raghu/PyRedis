@@ -32,11 +32,11 @@ def handle_lrange(connection, args):
     my_list = entry.value
     result = my_list[start:py_stop]
 
-    response = f'*{len(my_list)}\r\n'.encode('utf-8')
+    response = f'*{len(result)}\r\n'.encode('utf-8')
 
     for items in result:
         item_bytes = items.encode('utf-8')
-        response+= f"${len(items)}\r\n".encode('utf-8')
+        response+= f"${len(item_bytes)}\r\n".encode('utf-8')
         response+= item_bytes
         response+= b'\r\n'
 
