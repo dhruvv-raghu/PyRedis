@@ -21,7 +21,7 @@ def handle_lpush(connection, args):
             else:
                 return
 
-        for value in reversed(values):
+        for value in values:
             entry.value.insert(0, value)
 
         new_length = len(entry.value)
