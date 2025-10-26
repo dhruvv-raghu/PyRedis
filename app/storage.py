@@ -36,7 +36,7 @@ def get_entry(key):
     return entry
 
 def get_entry_and_check_type(connection, key, expected_type):
-    entry = DATA_STORE.get(key)
+    entry = get_entry(key)
     if entry is None:
         return None
 
