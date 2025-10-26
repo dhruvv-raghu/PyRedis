@@ -52,7 +52,7 @@ class RedisStream:
             if new_id.ms == 0 and new_id.seq == 0:
                 return None, "The ID 0-0 is not a valid stream ID"
             if new_id == self.last_id or self.last_id > new_id:
-                return None, "The ID specified is smaller than the last added ID"
+                return None, "The ID specified in XADD is equal or smaller than the target stream top item"
 
         self.entries.append(fields_dict)
         self.last_id = new_id
