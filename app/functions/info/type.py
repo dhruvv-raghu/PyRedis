@@ -1,5 +1,7 @@
-from app.functions.registry import register_command
 import app.storage as storage
+# Use relative import from within the 'functions/info/' directory
+from ..registry import register_command
+from app.stream_data import RedisStream  # Import your stream class
 
 @register_command('type')
 def handle_type(connection, args):
@@ -8,15 +10,23 @@ def handle_type(connection, args):
         return
 
     key = args[0]
+
     with storage.DATA_LOCK:
         entry = storage.get_entry(key)
-        if entry is None:
-            connection.send(b'+none\r\n')
-            return
 
-        if isinstance(entry.value, str):
-            connection.send(b'+string\r\n')
-        elif isinstance(entry.value, list):
-            connection.send(b'+list\r\n')
+        if entry is None:
+            type_name = b"+none\r\n"
         else:
-            connection.send(b'+unknown\r\n')
+            # Match on the value itself
+            match entry.value:
+                case str():
+                    type_name = b"+string\r\n"
+                case list():
+                    type_name = b"+list\r\n"
+                case RedisStream():
+                    type_name = b"+stream\r\n"
+                case _:
+                    # Fallback for any other types
+                    type_name = b"+unknown\r\n"
+
+        connection.send(type_name)
