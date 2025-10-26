@@ -18,7 +18,7 @@ class StreamID:
         return False
 
     def __str__(self):
-        return f"{self.ms}-{self.seq}"
+        return f"{int(self.ms)}-{self.seq}"
 
     @staticmethod
     def from_string(s):
