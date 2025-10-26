@@ -14,9 +14,9 @@ def handle_type(connection, args):
             connection.send(b'+none\r\n')
             return
 
-        if isinstance(entry, str):
+        if isinstance(entry.value, str):
             connection.send(b'+string\r\n')
-        elif isinstance(entry, list):
+        elif isinstance(entry.value, list):
             connection.send(b'+list\r\n')
         else:
             connection.send(b'+unknown\r\n')
