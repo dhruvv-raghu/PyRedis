@@ -1,7 +1,6 @@
 import time
 import app.storage as storage
-# Make sure your import is relative for your structure
-from ..registry import register_command
+from app.functions.registry import register_command
 
 @register_command('blpop')
 def handle_blpop(connection, args):
@@ -22,16 +21,12 @@ def handle_blpop(connection, args):
 
     start_time = time.time()
 
-    # The outer loop is to re-check after being woken up
     while True:
-        # FIX: The *entire* check-and-wait logic must be inside the 'with' block
         with storage.DATA_CONDITION:
-            # --- 1. Try to find a value (non-blocking) ---
             for key in keys:
                 entry = storage.get_entry_and_check_type(connection, key, list)
 
                 if entry is None and key in storage.DATA_STORE:
-                    # This was a WRONGTYPE error
                     return
 
                 if entry and entry.value:
@@ -48,22 +43,19 @@ def handle_blpop(connection, args):
                     response += value_bytes + b"\r\n"
 
                     connection.send(response)
-                    return # We are done
+                    return
 
-            # --- 2. No value found, check for timeout ---
             elapsed = time.time() - start_time
             if timeout > 0 and elapsed >= timeout:
-                connection.send(b"$-1\r\n") # (nil) for timeout
+                connection.send(b"*-1\r\n")
                 return
 
-            # --- 3. No timeout, so wait (now safely inside the lock) ---
             try:
                 if timeout == 0:
-                    storage.DATA_CONDITION.wait() # Wait forever
+                    storage.DATA_CONDITION.wait()
                 else:
                     remaining = timeout - elapsed
-                    # Ensure remaining is not negative
+
                     storage.DATA_CONDITION.wait(timeout=max(0, remaining))
             except Exception:
-                # Connection was likely closed
                 return
