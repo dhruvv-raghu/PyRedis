@@ -14,20 +14,14 @@ def handle_get(connection, args):
     key = args[0]
 
     with storage.DATA_LOCK:
-        item = storage.DATA_STORE.get(key)
+        entry = storage.get_entry_and_check_type(connection, key, str)
 
-        if item is None:
-            # RESP Null
-            connection.send(b"$-1\r\n")
+        if entry is None:
+            if key not in storage.DATA_STORE:
+                connection.send(b"$-1\r\n")
             return
 
-        value, expiry_timestamp = item
-
-        if expiry_timestamp and time.time() > expiry_timestamp:
-            # Key has expired! Delete it and return Null.
-            del storage.DATA_STORE[key]
-            connection.send(b"$-1\r\n")
-            return
+        value = entry.value
 
         response = f"${len(value)}\r\n{value}\r\n"
         connection.send(response.encode('utf-8'))
