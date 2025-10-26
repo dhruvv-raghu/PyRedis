@@ -44,7 +44,7 @@ def handle_set(connection, args):
     # --- Store the data ---
     # This code runs if len(args) == 2 OR if len(args) == 4 with valid 'EX'
     with storage.DATA_LOCK:
-        storage.DATA_STORE[key] = (value, expiry_timestamp)
+        storage.DATA_STORE[key] = storage.DataEntry(value, expiry_timestamp)
 
     # Send a simple string reply
     connection.send(b"+OK\r\n")
