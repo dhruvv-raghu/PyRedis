@@ -23,6 +23,7 @@ def handle_rpush(connection, args):
        entry.value.extend(values)
 
        new_length = len(entry.value)
+       storage.DATA_CONDITION.notify()
 
     connection.send(f':{new_length}\r\n'.encode('utf-8'))
 

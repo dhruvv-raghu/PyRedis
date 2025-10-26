@@ -25,5 +25,6 @@ def handle_lpush(connection, args):
             entry.value.insert(0, value)
 
         new_length = len(entry.value)
+        storage.DATA_CONDITION.notify()
 
     connection.send(f':{new_length}\r\n'.encode('utf-8'))

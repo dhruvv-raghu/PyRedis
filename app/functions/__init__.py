@@ -2,6 +2,7 @@
 
 from .preliminaries import echo, ping
 from .string import get, set
-from .list import lpush, rpush, lrange, llen
+from .list import lpush, rpush, lrange, llen, lpop, blpop
+
 
 
