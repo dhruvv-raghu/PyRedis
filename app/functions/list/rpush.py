@@ -1,5 +1,5 @@
 from app.functions.registry import register_command
-from app.storage import storage
+import app.storage as storage
 
 @register_command('rpush')
 def handle_rpush(connection, args):
