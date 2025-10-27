@@ -19,7 +19,7 @@ DATA_STORE= {}
 """
 Lock to prevent Race Conditions 
 """
-DATA_LOCK = threading.Lock()
+DATA_LOCK = threading.RLock()
 DATA_CONDITION = threading.Condition(DATA_LOCK)
 
 
