@@ -152,7 +152,7 @@ def handle_xread(connection, args):
             elapsed_ms = (time.time() - start_time) * 1000
             if block_ms > 0 and elapsed_ms >= block_ms:
                 # Timeout expired, send (nil)
-                connection.send(b"$-1\r\n")
+                connection.send(b"*-1\r\n")
                 return
 
             # --- 4. Wait for data ---
