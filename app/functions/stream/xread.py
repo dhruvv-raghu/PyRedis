@@ -96,9 +96,13 @@ def handle_xread(connection, args):
     response = f"${len(results)}\r\n".encode('utf-8')
     for key, entries in results:
         response+= b'*2\r\n'
+
         response+= f"${len(key)}\r\n{key}\r\n".encode('utf-8')
+
+        response+= f"*{len(entries)}\r\n".encode('utf-8')
         for entry_id, field_values in entries:
             response+= b'*2\r\n'
+
             id_str = str(entry_id)
             response += f"${len(id_str)}\r\n{id_str}\r\n".encode('utf-8')
 
