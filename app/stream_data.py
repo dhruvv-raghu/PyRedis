@@ -103,7 +103,7 @@ class RedisStream:
             if new_id == self.last_id or self.last_id > new_id:
                 return None, "The ID specified in XADD is equal or smaller than the target stream top item"
 
-        self.entries.append(fields_dict)
+        self.entries.append((new_id,fields_dict))
         self.last_id = new_id
         return new_id, None
 
