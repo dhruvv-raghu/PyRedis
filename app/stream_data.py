@@ -12,6 +12,28 @@ class StreamID:
             return True
         return False
 
+    def __lt__(self, other):
+        if self.ms < other.ms:
+            return True
+        elif self.ms == other.ms and self.seq < other.seq:
+            return True
+        return False
+
+    def __ge__(self, other):
+        if self.ms >= other.ms:
+            return True
+        elif self.ms == other.ms and self.seq >= other.seq:
+            return True
+        return False
+
+    def __le__(self, other):
+        if self.ms <= other.ms:
+            return True
+        elif self.ms == other.ms and self.seq <= other.seq:
+            return True
+        return False
+
+
     def __eq__(self, other):
         if self.ms == other.ms and self.seq == other.seq:
             return True
