@@ -1,6 +1,6 @@
 import app.storage as storage
 from ..registry import register_command  # Use relative .. import
-from app.stream_types import RedisStream, StreamID
+from app.stream_data import RedisStream, StreamID
 import sys
 import time
 
