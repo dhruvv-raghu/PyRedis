@@ -9,7 +9,7 @@ def handle_incr(connection, args):
 
     key = args[0]
     with storage.DATA_LOCK:
-        entry = storage.get_entry(connection, key, str)
+        entry = storage.get_entry_and_check_type(connection, key, str)
 
         if not entry:
             new_value = 1
