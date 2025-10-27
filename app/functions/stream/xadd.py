@@ -40,6 +40,8 @@ def handle_xadd(connection, args):
             connection.send(f"-ERR {err}\r\n".encode('utf-8'))
             return
 
+        storage.DATA_CONDITION.notify_all()
+
     new_id_str = str(new_id)
     response = f"${len(new_id_str)}\r\n{new_id_str}\r\n"
     connection.send(response.encode('utf-8'))
