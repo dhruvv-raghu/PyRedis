@@ -93,7 +93,7 @@ def handle_xread(connection, args):
         connection.send(b"$-1\r\n")
         return
 
-    response = f"${len(results)}\r\n".encode('utf-8')
+    response = f"*{len(results)}\r\n".encode('utf-8')
     for key, entries in results:
         response+= b'*2\r\n'
 
