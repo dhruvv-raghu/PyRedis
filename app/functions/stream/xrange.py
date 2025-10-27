@@ -49,14 +49,18 @@ def handle_xrange(connection, args):
 
         stream = entry.value
 
-        for entry_id, field_values in stream.entries:
-            if entry_id >= start_id and entry_id <= end_id:
-                results.append((entry_id, field_values))
+        try:
+            for entry_id, field_values in stream.entries:
+                if entry_id >= start_id and entry_id <= end_id:
+                    results.append((entry_id, field_values))
+        except ValueError:
+            connection.send(b'*-1\r\n')
+            return
 
     response= f'*{len(results)}\r\n'.encode('utf-8')
 
     for entry_id, field_values in results:
-        response = b'*2\r\n'
+        response += b'*2\r\n'
         id_str = str(entry_id)
         response += f'${len(id_str)}\r\n{id_str}\r\n'.encode('utf-8')
 
