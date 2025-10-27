@@ -6,6 +6,8 @@ class StreamID:
         self.seq = seq
 
     def __gt__(self, other):
+        if isinstance(other, int):
+            return self.ms > other
         if self.ms > other.ms:
             return True
         elif self.ms == other.ms and self.seq > other.seq:
@@ -13,6 +15,8 @@ class StreamID:
         return False
 
     def __lt__(self, other):
+        if isinstance(other, int):
+            return self.ms < other
         if self.ms < other.ms:
             return True
         elif self.ms == other.ms and self.seq < other.seq:
@@ -20,14 +24,18 @@ class StreamID:
         return False
 
     def __ge__(self, other):
-        if self.ms >= other.ms:
+        if isinstance(other, int):
+            return self.ms >= other
+        if self.ms > other.ms:
             return True
         elif self.ms == other.ms and self.seq >= other.seq:
             return True
         return False
 
     def __le__(self, other):
-        if self.ms <= other.ms:
+        if isinstance(other, int):
+            return self.ms <= other
+        if self.ms < other.ms:
             return True
         elif self.ms == other.ms and self.seq <= other.seq:
             return True
@@ -35,6 +43,8 @@ class StreamID:
 
 
     def __eq__(self, other):
+        if isinstance(other, int):
+            return self.ms == other
         if self.ms == other.ms and self.seq == other.seq:
             return True
         return False
