@@ -3,10 +3,8 @@
 import threading
 import app.server_config as server_config
 
-
 REPLICA_STATE={}
 REPLICA_LOCK = threading.RLock()
-
 
 def add_replica(connection):
     with REPLICA_LOCK:
@@ -15,8 +13,10 @@ def add_replica(connection):
 def update_replica_offset(connection, offset):
     with REPLICA_LOCK:
         if connection in REPLICA_STATE:
-            REPLICA_STATE[connection] += max(REPLICA_STATE[connection], offset)
-
+            current_offset = REPLICA_STATE[connection]
+            if current_offset is None:
+                current_offset = 0
+            REPLICA_STATE[connection] = max(current_offset, offset)
 
 def get_connected_replicas_info():
     with REPLICA_LOCK:
@@ -31,7 +31,6 @@ def remove_replica(connection):
         if connection in REPLICA_STATE:
             del REPLICA_STATE[connection]
             print("DEBUG: Replica removed from store")
-
 
 def propagate_to_replicas(parts):
     if not REPLICA_STATE:

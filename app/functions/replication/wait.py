@@ -29,6 +29,7 @@ def handle_wait(connection, args):
          return
 
     master_offset_target = server_config.get_config("master_bytes_propagated")
+    if master_offset_target is None: master_offset_target = 0
 
     start_time = time.time()
     acknowledged_count = 0
@@ -41,7 +42,7 @@ def handle_wait(connection, args):
              break
 
         for conn, offset in replicas_info:
-            if offset >= master_offset_target:
+            if offset >= master_offset_target and offset is not None:
                 acknowledged_count += 1
 
         if acknowledged_count >= num_replicas_required:
