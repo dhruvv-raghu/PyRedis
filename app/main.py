@@ -47,7 +47,7 @@ def main():
     server_socket = socket.create_server(("localhost", port), reuse_port=True)
 
     while True:
-        connection, address = server_config.get_config("server_socket").accept()
+        connection, address = server_socket.accept()
         thread = threading.Thread(target=handle_client, args=(connection, address))
         thread.daemon = True
         thread.start()
