@@ -18,7 +18,6 @@ def start_replication_handshake():
         master_conn = MasterConnection(master_host, master_port)
         master_conn.connect()
 
-        # --- Handshake Steps 1-5 (Use new MasterConnection methods) ---
         master_conn.send_command(b"*1\r\n$4\r\nPING\r\n")
         ping_resp = master_conn.read_response_line()
         if "+PONG" not in ping_resp:
@@ -49,28 +48,22 @@ def start_replication_handshake():
             return
         print(f"Slave: Received: {psync_resp_line.strip()}")
 
-        # --- Step 6: Read RDB File (Unchanged) ---
         master_conn.read_rdb_file()
 
         print("Slave: Handshake complete. Listening for propagation.")
 
-        # --- MODIFIED PROPAGATION LOOP ---
         buffer = b""
         while True:
-            # 7. Read raw data using the updated MasterConnection method
             data = master_conn.read_data_for_propagation()
             if not data:
                 break
-
             buffer += data
 
             while True:
-                # 8. Parse one command
                 parsed_command, remaining_buffer = parse_resp(buffer)
 
                 if parsed_command is None:
                     break
-
                 buffer = remaining_buffer
 
                 try:
@@ -79,18 +72,13 @@ def start_replication_handshake():
                     print("Slave: Received invalid UTF-8 from master")
                     continue
 
-                # 9. Handle special REPLCONF GETACK directly
                 if parts[0].lower() == 'replconf' and parts[1].lower() == 'getack':
                     master_conn.send_ack()
                     continue
 
-                # 10. Apply the command using the new handler
                 apply_propagated_command(parts)
 
-                # 11. Update server config offset (using total bytes read)
                 server_config.set_config("slave_processed_offset", master_conn.bytes_processed)
-
-        # --- END OF MODIFIED LOOP ---
 
     except (ConnectionError, IOError) as e:
         print(f"Slave: Connection to master failed: {e}")

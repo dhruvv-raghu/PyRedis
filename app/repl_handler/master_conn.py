@@ -41,7 +41,7 @@ class MasterConnection:
 
     def read_rdb_file(self):
         header = self.read_response_line()
-        if not header.startswith(b"$"):
+        if not header.startswith("$"):
             raise IOError(f"Invalid RDB header received: {header[:50]}")
 
         rdb_length = int(header[1:-2])
