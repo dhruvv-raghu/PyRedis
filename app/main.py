@@ -27,7 +27,7 @@ def handle_client(connection, address):
 def main():
     parser = argparse.ArgumentParser(description="Redis Clone Prototype")
     parser.add_argument("--port", type=int, default=6379, help="Redis address")
-    parser.add_argument("--replicaof", nargs=2, metavar=("HOST", "PORT"),help="start as a slave of specified master")
+    parser.add_argument("--replicaof", nargs=1, metavar="HOSTPORT STRING",help="start as a slave of specified master")
 
 
     args = parser.parse_args()
@@ -35,8 +35,7 @@ def main():
 
     server_config.set_config("port", port)
     if args.replicaof:
-        master_host = args.replicaof[0]
-        master_port = int(args.replicaof[1])
+        master_host, master_port = args.replicaof.split(" ")
 
         server_config.set_config("role", "slave")
         server_config.set_config("master_host", master_host)
