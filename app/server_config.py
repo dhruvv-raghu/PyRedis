@@ -8,7 +8,7 @@ CONFIG = {
     "master_replid": "8371b4fb1155b71f4a04d3e1bc3e18c4a9902ebf",
     "master_repl_offset": 0,
     "slave_processed_offset": 0,
-    "master_bytes_propogated": 0,
+    "master_bytes_propagated": 0,
 }
 
 PROPAGATION_LOCK= threading.RLock()
@@ -22,4 +22,4 @@ def get_config(key):
 
 def add_propagated_bytes(num_bytes):
     with PROPAGATION_LOCK:
-        CONFIG["master_bytes_propogated"] += num_bytes
+        CONFIG["master_bytes_propagated"] += num_bytes
