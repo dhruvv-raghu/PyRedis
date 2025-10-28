@@ -16,8 +16,6 @@ def parse_args_and_config():
 
     parser.add_argument(
         "--replicaof",
-        nargs=2,
-        metavar=('HOST', 'PORT'),
         help="Start as a replica of the specified master"
     )
 
@@ -25,8 +23,7 @@ def parse_args_and_config():
     server_config.set_config("port", args.port)
 
     if args.replicaof:
-        master_host = args.replicaof[0]
-        master_port = int(args.replicaof[1])
+        master_host, master_port = args.replicaof[0].split(" ")
 
         server_config.set_config("role", "slave")
         server_config.set_config("master_host", master_host)
