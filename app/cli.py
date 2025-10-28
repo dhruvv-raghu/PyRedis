@@ -23,7 +23,9 @@ def parse_args_and_config():
     server_config.set_config("port", args.port)
 
     if args.replicaof:
-        master_host, master_port = args.replicaof[0].split(" ")
+        HOSTPORT = args.replicaof[0].split(" ")
+        master_host = HOSTPORT[0]
+        master_port = int(HOSTPORT[1])
 
         server_config.set_config("role", "slave")
         server_config.set_config("master_host", master_host)
