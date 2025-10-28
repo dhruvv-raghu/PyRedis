@@ -1,0 +1,17 @@
+import threading
+
+CONFIG = {
+    "port": 6379,
+    "role": "master",  # Default role
+    "master_host": None,
+    "master_port": None,
+    "master_replid": "8371b4fb1155b71f4a04d3e1bc3e18c4a9902ebf",
+    "master_repl_offset": 0,
+}
+
+def set_config(key, value):
+    global CONFIG
+    CONFIG[key] = value
+
+def get_config(key):
+    return CONFIG.get(key)
