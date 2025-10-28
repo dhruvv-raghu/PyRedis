@@ -1,15 +1,13 @@
-# app/main.py
-
 import socket
 import threading
-import argparse
 import app.functions
 from app.client_handler import ClientHandler
 import app.server_config as server_config
+from app.repl_handler.repl_handler import start_replication_handshake
+import app.cli
 
 
 def handle_client(connection, address):
-
     client_handler = ClientHandler(connection)
 
     with connection:
@@ -18,35 +16,38 @@ def handle_client(connection, address):
                 data = connection.recv(4096)
                 if not data:
                     break
+
                 client_handler.process_data(data)
 
-            except (IOError, ConnectionResetError):
+            except (IOError, ConnectionError):
                 break
+
+    print(f"Client disconnected: {address}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Redis Clone Prototype")
-    parser.add_argument("--port", type=int, default=6379, help="Redis address")
-    parser.add_argument("--replicaof", nargs=1, metavar="HOSTPORT STRING",help="start as a slave of specified master")
+    app.cli.parse_args_and_config()
 
+    port = server_config.get_config("port")
+    role = server_config.get_config("role")
 
-    args = parser.parse_args()
-    port = args.port
+    if role == "slave":
+        master_host = server_config.get_config("master_host")
+        master_port = server_config.get_config("master_port")
+        print(f"Starting server in SLAVE mode, replicating {master_host}:{master_port}")
 
-    server_config.set_config("port", port)
-    if args.replicaof:
-        master_host, master_port = args.replicaof[0].split(" ")
-
-        server_config.set_config("role", "slave")
-        server_config.set_config("master_host", master_host)
-        server_config.set_config("master_port", master_port)
+        handshake_thread = threading.Thread(target=start_replication_handshake)
+        handshake_thread.daemon = True
+        handshake_thread.start()
     else:
-        server_config.set_config("role", "master")
+        print("Starting server in MASTER mode...")
+
+    print(f"Listening on port {port}...")
 
     server_socket = socket.create_server(("localhost", port), reuse_port=True)
 
     while True:
-        connection, address = server_socket.accept()
+        connection, address = server_config.get_config("server_socket").accept()
         thread = threading.Thread(target=handle_client, args=(connection, address))
         thread.daemon = True
         thread.start()
