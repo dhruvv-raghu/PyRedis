@@ -14,7 +14,6 @@ def handle_psync(connection, args):
     response_str = f"+FULLRESYNC {repl_id} {offset}\r\n"
     connection.send(response_str.encode('utf-8'))
 
-    # This code is now safe
     rdb_bytes = binascii.unhexlify(EMPTY_RDB_HEX)
 
     rdb_response = f"${len(rdb_bytes)}\r\n".encode('utf-8')

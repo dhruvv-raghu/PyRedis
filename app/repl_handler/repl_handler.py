@@ -47,18 +47,14 @@ def start_replication_handshake():
             return
         print(f"Slave: Received: {psync_resp_line.strip()}")
 
-        # --- Step 6: Read RDB File (Unchanged) ---
         master_conn.read_rdb_file()
 
         print("Slave: Handshake complete. Listening for propagation.")
 
-        # --- MODIFIED PROPAGATION LOOP ---
         buffer = b""
-        # --- FIX: Initialize offset *after* handshake ---
         processed_commands_offset = 0
 
         while True:
-            # Read raw data
             data = master_conn.read_data_for_propagation()
             if not data:
                 break
@@ -68,13 +64,11 @@ def start_replication_handshake():
             while True:
                 bytes_before_parse = len(buffer)
 
-                # Parse one command
                 parsed_command, remaining_buffer = parse_resp(buffer)
 
                 if parsed_command is None:
-                    break  # Not enough data
+                    break
 
-                # Calculate command length
                 command_length = bytes_before_parse - len(remaining_buffer)
 
                 buffer = remaining_buffer  # Update buffer
@@ -85,10 +79,7 @@ def start_replication_handshake():
                     print("Slave: Received invalid UTF-8 from master")
                     continue
 
-                # --- THIS IS THE ACK OFFSET FIX ---
-                # Handle REPLCONF GETACK directly
                 if parts[0].lower() == 'replconf' and parts[1].lower() == 'getack':
-                    # Report the offset accumulated *before* this GETACK
                     offset_to_report = processed_commands_offset
 
                     offset_str = str(offset_to_report)
@@ -96,24 +87,18 @@ def start_replication_handshake():
                     print(f"Slave: Sending ACK for offset {offset_to_report}")
                     master_conn.send_command(ack_cmd.encode('utf-8'))
 
-                    # Update the offset *after* sending ACK, including this command's bytes
                     processed_commands_offset += command_length
                     server_config.set_config("slave_processed_offset",
-                                             processed_commands_offset)  # Keep internal config updated
-                    continue  # Skip applying this command further
-                # --- END OF ACK FIX ---
+                                             processed_commands_offset)
+                    continue
 
-                # Apply other propagated commands
                 applied_ok = apply_propagated_command(parts)
                 if applied_ok:
-                    # Increment offset *only* for successfully applied commands
                     processed_commands_offset += command_length
                     server_config.set_config("slave_processed_offset",
-                                             processed_commands_offset)  # Keep internal config updated
+                                             processed_commands_offset)
                 else:
                     print(f"Slave: Failed to apply command: {parts[0]}")
-
-        # --- END OF MODIFIED LOOP ---
 
     except (ConnectionError, IOError) as e:
         print(f"Slave: Connection to master failed: {e}")

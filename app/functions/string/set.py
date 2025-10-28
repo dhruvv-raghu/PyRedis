@@ -13,7 +13,6 @@ def handle_set(connection, args):
     value = args[1]
     expiry_timestamp = None
 
-    # --- THIS IS THE FIX: New logic for EX/PX ---
     if len(args) > 2:
         if len(args) != 4:
             connection.send(b"-ERR syntax error\r\n")
@@ -28,10 +27,8 @@ def handle_set(connection, args):
                 return
 
             if option == 'ex':
-                # EX is in seconds
                 expiry_timestamp = time.time() + duration
             elif option == 'px':
-                # PX is in milliseconds
                 expiry_timestamp = time.time() + (duration / 1000.0)
             else:
                 connection.send(b"-ERR syntax error\r\n")
@@ -40,7 +37,6 @@ def handle_set(connection, args):
             connection.send(b"-ERR value is not an integer or out of range\r\n")
             return
 
-    # Store as a DataEntry object
     with storage.DATA_LOCK:
         storage.DATA_STORE[key] = storage.DataEntry(value, expiry_timestamp)
 

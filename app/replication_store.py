@@ -37,20 +37,13 @@ def propagate_to_replicas(parts):
     if not REPLICA_STATE:
         return
 
-    # --- Build command using bytes directly ---
-    # 1. Start with the array header
     command_bytes = f"*{len(parts)}\r\n".encode('utf-8')
 
-    # 2. Append each part as a Bulk String
     for part in parts:
         part_bytes = part.encode('utf-8')
-        # Append $<length>\r\n
         command_bytes += f"${len(part_bytes)}\r\n".encode('utf-8')
-        # Append <data>\r\n
         command_bytes += part_bytes + b'\r\n'
-    # --- End of command building ---
 
-    # 3. Update master offset with the *correct* total length
     server_config.add_propagated_bytes(len(command_bytes))
 
     dead_replicas = []
@@ -60,13 +53,11 @@ def propagate_to_replicas(parts):
 
     for conn in replica_connections:
         try:
-            # 4. Send the complete command bytes
             conn.sendall(command_bytes)
         except (IOError, ConnectionError) as e:
             print(f"Failed to propagate to replica: {e}. Marking for removal.")
             dead_replicas.append(conn)
 
-    # Clean up any dead connections
     if dead_replicas:
         for conn in dead_replicas:
             remove_replica(conn)
