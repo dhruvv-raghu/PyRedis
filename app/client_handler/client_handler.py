@@ -43,6 +43,16 @@ class ClientHandler:
         command_name = parts[0].lower()
         args = parts[1:]
 
+        if command_name == 'replconf' and len(args) >= 2 and args[0].lower() == 'ack':
+            try:
+                offset = int(args[1])
+                replication_store.update_replica_offset(self.connection, offset)
+                # Master doesn't reply to ACK
+                return
+            except (ValueError, IndexError):
+                self.connection.send(b"-ERR invalid arguments for REPLCONF ACK\r\n")
+                return
+
         if command_name == 'multi':
             if self.in_transaction:
                 self.connection.send(b"-ERR MULTI calls can not be nested\r\n")

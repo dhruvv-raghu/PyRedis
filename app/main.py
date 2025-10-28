@@ -1,3 +1,5 @@
+# app/main.py
+
 import socket
 import threading
 import app.functions
@@ -5,24 +7,33 @@ from app.client_handler import ClientHandler
 import app.server_config as server_config
 from app.repl_handler.repl_handler import start_replication_handshake
 import app.cli
+import app.replication_store as replication_store  # <-- Import replication_store
 
 
 def handle_client(connection, address):
+    print(f"Client connected: {address}")
     client_handler = ClientHandler(connection)
 
-    with connection:
-        while True:
-            try:
-                data = connection.recv(4096)
-                if not data:
+    # --- THIS IS THE FIX ---
+    # Add try...finally here to ensure removal on disconnect
+    try:
+        with connection:
+            while True:
+                try:
+                    data = connection.recv(4096)
+                    if not data:
+                        break
+
+                    client_handler.process_data(data)
+
+                except (IOError, ConnectionError):
                     break
-
-                client_handler.process_data(data)
-
-            except (IOError, ConnectionError):
-                break
-
-    print(f"Client disconnected: {address}")
+    finally:
+        # Remove replica from the store if it disconnects
+        if server_config.get_config("role") == "master":
+            replication_store.remove_replica(connection)
+        print(f"Client disconnected: {address}")
+    # --- END OF FIX ---
 
 
 def main():

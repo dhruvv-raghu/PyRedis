@@ -7,8 +7,11 @@ CONFIG = {
     "master_port": None,
     "master_replid": "8371b4fb1155b71f4a04d3e1bc3e18c4a9902ebf",
     "master_repl_offset": 0,
-    "slave_processed_offset": 0
+    "slave_processed_offset": 0,
+    "master_bytes_propogated": 0,
 }
+
+PROPAGATION_LOCK= threading.RLock()
 
 def set_config(key, value):
     global CONFIG
@@ -16,3 +19,7 @@ def set_config(key, value):
 
 def get_config(key):
     return CONFIG.get(key)
+
+def add_propagated_bytes(num_bytes):
+    with PROPAGATION_LOCK:
+        CONFIG["master_bytes_propogated"] += num_bytes
