@@ -1,5 +1,4 @@
 # app/functions/replication/replconf.py
-
 import app.server_config as server_config
 from ..registry import register_command
 
