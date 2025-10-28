@@ -1,5 +1,3 @@
-# app/functions/replication/wait.py
-
 import time
 import app.storage as storage
 import app.server_config as server_config
@@ -23,13 +21,15 @@ def handle_wait(connection, args):
         connection.send(b"-ERR value is not an integer or out of range\r\n")
         return
 
-    if num_replicas_required == 0:
+    if num_replicas_required <= 0:
          num_connected = replication_store.get_num_connected_replicas()
          connection.send(f":{num_connected}\r\n".encode('utf-8'))
          return
 
     master_offset_target = server_config.get_config("master_bytes_propagated")
-    if master_offset_target is None: master_offset_target = 0
+    if not isinstance(master_offset_target, int):
+        print(f"WARN: master_bytes_propagated was not an int: {master_offset_target}")
+        master_offset_target = 0
 
     start_time = time.time()
     acknowledged_count = 0
@@ -42,7 +42,13 @@ def handle_wait(connection, args):
              break
 
         for conn, offset in replicas_info:
-            if offset >= master_offset_target and offset is not None:
+            current_replica_offset = -1
+            if isinstance(offset, int):
+                current_replica_offset = offset
+            else:
+                print(f"WARN: Replica offset was not an int: {offset}")
+
+            if current_replica_offset >= master_offset_target:
                 acknowledged_count += 1
 
         if acknowledged_count >= num_replicas_required:
