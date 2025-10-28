@@ -1,6 +1,6 @@
 import time
 import app.server_config as server_config
-from .master_connection import MasterConnection
+from .master_conn import MasterConnection
 from app.resp_handler.parser import parse_resp
 from app.propagation_handler import apply_propagated_command
 
