@@ -4,7 +4,10 @@ import app.storage as storage
 from app.resp_handler.parser import parse_resp
 from app.functions.registry import COMMANDS, handle_unknown
 from .mock_conn import MockConnection
+import app.server_config as server_config
+import app.replication_store as replication_store
 
+WRITE_COMMANDS = {'set', 'incr', 'lpush', 'rpush', 'lpop', 'xadd'}
 
 class ClientHandler:
     def __init__(self, connection):
@@ -69,10 +72,18 @@ class ClientHandler:
         handler = COMMANDS.get(command_name, handle_unknown)
 
         if self.in_transaction:
-            self.transaction_queue.append((handler, args))
+            self.transaction_queue.append((handler, args, parts))
             self.connection.send(b"+QUEUED\r\n")
         else:
-            handler(self.connection, args)
+            try:
+                handler(self.connection, args)
+
+                if command_name in WRITE_COMMANDS and server_config.get_config("role") == "master":
+                    replication_store.propagate_to_replicas(parts)
+
+            except Exception as e:
+                print(f"Error executing command {command_name}: {e}")
+                self.connection.send(f"-ERR {e}\r\n".encode('utf-8'))
 
     def execute_transaction(self):
 
@@ -83,7 +94,7 @@ class ClientHandler:
         mock_conn = MockConnection()
 
         with storage.DATA_LOCK:
-            for cmd_handler, cmd_args in queued_commands:
+            for cmd_handler, cmd_args, original_parts in queued_commands:
                 try:
                     cmd_handler(mock_conn, cmd_args)
                 except Exception as e:
