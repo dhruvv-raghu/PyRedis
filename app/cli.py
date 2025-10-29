@@ -2,6 +2,7 @@
 
 import argparse
 import app.server_config as server_config
+import os
 
 
 def parse_args_and_config():
@@ -21,9 +22,24 @@ def parse_args_and_config():
         help="Start as a replica of the specified master"
     )
 
+    parser.add_argument(
+        "--dir",
+        type=str,
+        default=os.getcwd(),  # Default to current directory
+        help="Directory where RDB file is stored"
+    )
+    parser.add_argument(
+        "--dbfilename",
+        type=str,
+        default="dump.rdb",
+        help="Name of the RDB file"
+    )
+
     args = parser.parse_args()
 
     server_config.set_config("port", args.port)
+    server_config.set_config("dir", args.dir)
+    server_config.set_config("dbfilename", args.dbfilename)
 
     if args.replicaof:
         try:

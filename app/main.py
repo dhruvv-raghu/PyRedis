@@ -2,6 +2,8 @@
 
 import socket
 import threading
+import os
+from app.rdb_parser import load_rdb_file
 import app.functions
 from app.client_handler import ClientHandler
 import app.server_config as server_config
@@ -41,6 +43,13 @@ def main():
 
     port = server_config.get_config("port")
     role = server_config.get_config("role")
+
+    if role == "master":
+        rdb_dir = server_config.get_config("dir")
+        rdb_filename = server_config.get_config("dbfilename")
+        rdb_filepath = os.path.join(rdb_dir, rdb_filename)
+        print(f"Loading RDB file from: {rdb_filepath}")
+        load_rdb_file(rdb_filepath)
 
     if role == "slave":
         master_host = server_config.get_config("master_host")
