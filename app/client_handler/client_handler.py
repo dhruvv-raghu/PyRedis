@@ -23,7 +23,7 @@ class ClientHandler:
             parsed_command, remaining_buffer = parse_resp(self.buffer)
 
             if parsed_command is None:
-                break  # Incomplete command
+                break
 
             self.buffer = remaining_buffer
 
@@ -47,7 +47,6 @@ class ClientHandler:
             try:
                 offset = int(args[1])
                 replication_store.update_replica_offset(self.connection, offset)
-                # Master doesn't reply to ACK
                 return
             except (ValueError, IndexError):
                 self.connection.send(b"-ERR invalid arguments for REPLCONF ACK\r\n")

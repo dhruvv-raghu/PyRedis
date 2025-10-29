@@ -1,3 +1,4 @@
+import os
 import threading
 
 CONFIG = {
@@ -9,6 +10,8 @@ CONFIG = {
     "master_repl_offset": 0,
     "slave_processed_offset": 0,
     "master_bytes_propagated": 0,
+    "dir": os.getcwd(),
+    "dbfilename": "dump.rdb",
 }
 
 PROPAGATION_LOCK= threading.RLock()
@@ -19,6 +22,9 @@ def set_config(key, value):
 
 def get_config(key):
     return CONFIG.get(key)
+
+def get_all_config():
+    return CONFIG.copy()
 
 def add_propagated_bytes(num_bytes):
     with PROPAGATION_LOCK:
