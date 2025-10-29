@@ -31,30 +31,33 @@ def handle_wait(connection, args):
     if not isinstance(master_offset_target, int):
         master_offset_target = 0
 
-    # --- SIMPLIFIED LOOP LOGIC ---
-
-    # Check initial state first
-    acknowledged_count = 0
+    # Check initial state once - maybe return early
+    initial_acks = 0
     replicas_info = replication_store.get_connected_replicas_info()
     for _, offset in replicas_info:
         current_offset = -1
         if isinstance(offset, int): current_offset = offset
-        if current_offset >= master_offset_target: acknowledged_count += 1
+        if current_offset >= master_offset_target: initial_acks += 1
 
-    # Optimization: If goal met or no replicas connected, return early
-    if acknowledged_count >= num_replicas_required or not replicas_info:
-         connection.send(f":{acknowledged_count}\r\n".encode('utf-8'))
+    if initial_acks >= num_replicas_required:
+         # Redis behavior: return num_connected if satisfied immediately
+         connection.send(f":{num_connected}\r\n".encode('utf-8'))
          return
 
-    # If not met, request updates and start timer
+    # If not initially satisfied, request updates
     replication_store.propagate_to_replicas(["REPLCONF", "GETACK", "*"])
     start_time = time.time()
+    # --- FIX: Use a variable to store the count BEFORE timeout ---
+    last_known_ack_count = initial_acks
 
     while True:
         # Calculate current ACKs
         current_acks = 0
         replicas_info = replication_store.get_connected_replicas_info()
-        num_currently_connected = len(replicas_info) # Get current count
+
+        if not replicas_info and num_replicas_required > 0:
+            last_known_ack_count = 0 # No replicas left
+            break
 
         for _, offset in replicas_info:
             replica_offset = -1
@@ -62,20 +65,16 @@ def handle_wait(connection, args):
             if replica_offset >= master_offset_target:
                 current_acks += 1
 
-        acknowledged_count = current_acks # Update count
+        last_known_ack_count = current_acks # Update BEFORE checking break conditions
 
-        # Check if condition met
-        if acknowledged_count >= num_replicas_required:
+        if last_known_ack_count >= num_replicas_required:
             break # Goal met
 
-        # Check for timeout *after* checking condition
         elapsed_ms = (time.time() - start_time) * 1000
         if timeout_ms > 0 and elapsed_ms >= timeout_ms:
-            # Timeout occurred, break and use the latest 'acknowledged_count'
-            break
+            break # Timeout occurred
 
-        # Sleep only if we haven't met goal and haven't timed out
         time.sleep(0.01)
 
-    # Return the final count calculated *before* the loop exited
-    connection.send(f":{acknowledged_count}\r\n".encode('utf-8'))
+    # --- FIX: Send the stored count ---
+    connection.send(f":{last_known_ack_count}\r\n".encode("utf-8"))
