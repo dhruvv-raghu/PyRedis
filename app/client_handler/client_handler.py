@@ -120,15 +120,19 @@ class ClientHandler:
             self.connection.send(resp)
 
     def handle_pubsub_ping(self, args):
-        reply_msg = b"pong"
+        # --- THIS IS THE FIX ---
+        # PING in subscribed mode returns ["pong", "<arg>"] or ["pong", ""]
+
+        reply_msg = b""  # Default second element is empty string
         if args:
             reply_msg = args[0].encode('utf-8')
 
         resp = b"*2\r\n"
-        resp += b"$4\r\nping\r\n"
-        resp += f"${len(reply_msg)}\r\n".encode('utf-8')
+        resp += b"$4\r\npong\r\n"  # Element 0 is always "pong"
+        resp += f"${len(reply_msg)}\r\n".encode('utf-8')  # Element 1 is "" or the arg
         resp += reply_msg + b"\r\n"
         self.connection.send(resp)
+        # --- END OF FIX ---
 
     def execute_transaction(self):
         self.in_transaction = False
