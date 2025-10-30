@@ -1,13 +1,14 @@
-# app/client_handler/client_handler.py
-
 import app.storage as storage
 from app.resp_handler.parser import parse_resp
 from app.functions.registry import COMMANDS, handle_unknown
-from .mock_conn import MockConnection
+from .mock_connection import MockConnection
 import app.server_config as server_config
 import app.replication_store as replication_store
+import app.pubsub_store as pubsub_store
 
 WRITE_COMMANDS = {'set', 'incr', 'lpush', 'rpush', 'lpop', 'xadd'}
+PUBSUB_ALLOWED_COMMANDS = {'subscribe', 'unsubscribe', 'psubscribe', 'punsubscribe', 'ping', 'quit'}
+
 
 class ClientHandler:
     def __init__(self, connection):
@@ -15,33 +16,37 @@ class ClientHandler:
         self.buffer = b""
         self.in_transaction = False
         self.transaction_queue = []
+        self.is_in_pubsub_mode = False
+        self.subscribed_channels = set()
 
     def process_data(self, data):
         self.buffer += data
-
         while True:
             parsed_command, remaining_buffer = parse_resp(self.buffer)
-
             if parsed_command is None:
                 break
-
             self.buffer = remaining_buffer
-
             try:
                 parts = [p.decode('utf-8') for p in parsed_command]
             except UnicodeDecodeError:
                 self.connection.send(b"-ERR invalid UTF-8 in command\r\n")
                 continue
-
             if not parts:
                 continue
-
             self.handle_command(parts)
 
     def handle_command(self, parts):
-
         command_name = parts[0].lower()
         args = parts[1:]
+
+        if self.is_in_pubsub_mode and command_name not in PUBSUB_ALLOWED_COMMANDS:
+            err_msg = f"-ERR Can't execute '{command_name}': only (P|S)SUBSCRIBE / (P|S)UNSUBSCRIBE / PING / QUIT are allowed in this context\r\n"
+            self.connection.send(err_msg.encode('utf-8'))
+            return
+
+        if command_name == 'subscribe':
+            self.handle_subscribe(args)
+            return
 
         if command_name == 'replconf' and len(args) >= 2 and args[0].lower() == 'ack':
             try:
@@ -74,7 +79,6 @@ class ClientHandler:
             if not self.in_transaction:
                 self.connection.send(b"-ERR EXEC without MULTI\r\n")
                 return
-
             self.execute_transaction()
             return
 
@@ -86,16 +90,32 @@ class ClientHandler:
         else:
             try:
                 handler(self.connection, args)
-
                 if command_name in WRITE_COMMANDS and server_config.get_config("role") == "master":
                     replication_store.propagate_to_replicas(parts)
-
             except Exception as e:
                 print(f"Error executing command {command_name}: {e}")
                 self.connection.send(f"-ERR {e}\r\n".encode('utf-8'))
 
-    def execute_transaction(self):
+    def handle_subscribe(self, channels):
+        if not channels:
+            self.connection.send(b"-ERR wrong number of arguments for 'subscribe' command\r\n")
+            return
 
+        self.is_in_pubsub_mode = True
+
+        new_channels = [ch for ch in channels if ch not in self.subscribed_channels]
+
+        pubsub_store.subscribe(self.connection, new_channels)
+        self.subscribed_channels.update(new_channels)
+
+        for channel in channels:
+            resp = b"*3\r\n"
+            resp += b"$9\r\nsubscribe\r\n"
+            resp += f"${len(channel)}\r\n{channel}\r\n".encode('utf-8')
+            resp += f":{len(self.subscribed_channels)}\r\n".encode('utf-8')
+            self.connection.send(resp)
+
+    def execute_transaction(self):
         self.in_transaction = False
         queued_commands = self.transaction_queue
         self.transaction_queue = []
@@ -106,6 +126,9 @@ class ClientHandler:
             for cmd_handler, cmd_args, original_parts in queued_commands:
                 try:
                     cmd_handler(mock_conn, cmd_args)
+                    cmd_name = original_parts[0].lower()
+                    if cmd_name in WRITE_COMMANDS and server_config.get_config("role") == "master":
+                        replication_store.propagate_to_replicas(original_parts)
                 except Exception as e:
                     mock_conn.send(f"-ERR {e}\r\n".encode('utf-8'))
 
