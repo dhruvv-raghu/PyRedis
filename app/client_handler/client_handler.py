@@ -1,7 +1,7 @@
 import app.storage as storage
 from app.resp_handler.parser import parse_resp
 from app.functions.registry import COMMANDS, handle_unknown
-from .mock_connection import MockConnection
+from .mock_conn import MockConnection
 import app.server_config as server_config
 import app.replication_store as replication_store
 import app.pubsub_store as pubsub_store
