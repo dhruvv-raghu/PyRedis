@@ -4,8 +4,8 @@ import math
 class RedisSortedSet:
 
     def __init__(self):
-        # self.data maps {member: score}
         self.data = {}
+        self.geo_data = {}
 
     def zadd(self, score, member):
         try:
@@ -20,7 +20,6 @@ class RedisSortedSet:
         return 1 if is_new else 0
 
     def _get_sorted_items(self):
-
         return sorted(self.data.items(), key=lambda item: (item[1], item[0]))
 
     def zrange(self, start, stop):
@@ -62,3 +61,21 @@ class RedisSortedSet:
                 del self.data[member]
                 removed_count += 1
         return removed_count
+
+    def geoadd(self, longitude, latitude, member):
+        try:
+            long_f = float(longitude)
+            lat_f = float(latitude)
+        except ValueError:
+            raise ValueError("longitude or latitude is not a float")
+
+        is_new = member not in self.geo_data
+        self.geo_data[member] = (long_f, lat_f)
+
+        if is_new:
+            self.data[member] = 0.0
+
+        return 1 if is_new else 0
+
+    def geopos(self, member):
+        return self.geo_data.get(member)
