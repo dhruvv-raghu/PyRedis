@@ -1,5 +1,5 @@
 import math
-from app.geo_utils import haversine_distance, geohash_encode_to_int
+from app.geo_utils import haversine_distance, geohash_encode_to_int, geohash_decode_to_long_lat
 
 
 class RedisSortedSet:
@@ -81,7 +81,19 @@ class RedisSortedSet:
         return 1 if is_new else 0
 
     def geopos(self, member):
-        return self.geo_data.get(member)
+        pos = self.geo_data.get(member)
+        if pos:
+            return pos
+
+        score = self.zscore(member)
+        if score is not None:
+            try:
+                geohash_int = int(score)
+                return geohash_decode_to_long_lat(geohash_int)
+            except (ValueError, TypeError):
+                return None
+
+        return None
 
     def geodist(self, member1, member2, unit):
         pos1 = self.geopos(member1)

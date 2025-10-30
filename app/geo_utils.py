@@ -55,3 +55,29 @@ def geohash_encode_to_int(longitude, latitude, bit_depth=52):
                 lat_range[1] = mid
 
     return geohash_int
+
+
+def geohash_decode_to_long_lat(geohash_int, bit_depth=52):
+    lat_range = list(GEO_LATITUDE_RANGE)
+    lon_range = list(GEO_LONGITUDE_RANGE)
+
+    for i in range(bit_depth):
+        bit = (geohash_int >> (bit_depth - 1 - i)) & 1
+
+        if i % 2 == 0:
+            mid = (lon_range[0] + lon_range[1]) / 2
+            if bit == 1:
+                lon_range[0] = mid
+            else:
+                lon_range[1] = mid
+        else:
+            mid = (lat_range[0] + lat_range[1]) / 2
+            if bit == 1:
+                lat_range[0] = mid
+            else:
+                lat_range[1] = mid
+
+    final_lon = (lon_range[0] + lon_range[1]) / 2
+    final_lat = (lat_range[0] + lat_range[1]) / 2
+
+    return final_lon, final_lat
