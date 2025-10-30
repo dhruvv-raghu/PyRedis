@@ -33,8 +33,8 @@ def handle_geodist(connection, args):
         zset = entry.value
 
         # DEBUG: Get the raw geohashes
-        member1_score = zset.get_score(member1)
-        member2_score = zset.get_score(member2)
+        member1_score = zset.zscore(member1)
+        member2_score = zset.zscore(member2)
         print(f"DEBUG: member1={member1}, geohash={member1_score}", file=sys.stderr)
         print(f"DEBUG: member2={member2}, geohash={member2_score}", file=sys.stderr)
 
