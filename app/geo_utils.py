@@ -67,7 +67,7 @@ def interleave(x: int, y: int) -> int:
 
 
 def geohash_encode_to_int(latitude: float, longitude: float) -> int:
-    power_26 = 1 << 26
+    power_26 = float(1 << 26)  # Force float like Rust's 2.0_f64.powi(26)
     normalized_latitude = power_26 * (latitude - MIN_LATITUDE) / LATITUDE_RANGE
     normalized_longitude = power_26 * (longitude - MIN_LONGITUDE) / LONGITUDE_RANGE
     lat_int = int(math.floor(normalized_latitude))
