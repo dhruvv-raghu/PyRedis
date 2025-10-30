@@ -48,3 +48,17 @@ class RedisSortedSet:
                 return i
 
         return None
+
+    def zcard(self):
+        return len(self.data)
+
+    def zscore(self, member):
+        return self.data.get(member)
+
+    def zrem(self, members_to_remove):
+        removed_count = 0
+        for member in members_to_remove:
+            if member in self.data:
+                del self.data[member]
+                removed_count += 1
+        return removed_count
