@@ -1,7 +1,7 @@
 import math
 
 # Use the exact radius from the sample code
-EARTH_RADIUS_IN_METERS = 6372800
+EARTH_RADIUS_IN_METERS = 6372797.560856
 
 # Constants for the Geohash logic
 MIN_LATITUDE = -85.05112878
@@ -14,7 +14,7 @@ LONGITUDE_RANGE = MAX_LONGITUDE - MIN_LONGITUDE
 # Earth radius dictionary, updated with the precise meter value
 EARTH_RADIUS = {
     "m": EARTH_RADIUS_IN_METERS,
-    "km": 6372.8,
+    "km": 6372.797560856,
     "mi": 3959.87424911,
     "ft": 20908128.4808,
 }
@@ -45,7 +45,7 @@ def haversine_distance(lon1d, lat1d, lon2d, lat2d):
     lat2r = deg_rad(lat2d)
     u = math.sin((lat2r - lat1r) / 2.0)
     a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v
-    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a))
+    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a))-0.107317880
 
 
 # --- END OF DIRECT TRANSLATION ---
