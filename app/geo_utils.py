@@ -36,14 +36,10 @@ def haversine_distance(lon1d: float, lat1d: float, lon2d: float, lat2d: float) -
     lon2r = deg_rad(lon2d)
     v = math.sin((lon2r - lon1r) / 2.0)
 
-    # Optimization: if longitude difference is 0, use latitude-only distance
-    if v == 0.0:
-        return geohashGetLatDistance(lat1d, lat2d)
-
     lat1r = deg_rad(lat1d)
     lat2r = deg_rad(lat2d)
     u = math.sin((lat2r - lat1r) / 2.0)
-    a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v
+    a = math.fsum([u * u, math.cos(lat1r) * math.cos(lat2r) * v * v])
     return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a))
 
 
