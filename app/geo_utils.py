@@ -1,7 +1,7 @@
 import math
 
 # Use the exact radius from the sample code
-EARTH_RADIUS_IN_METERS = 6372797.560856
+EARTH_RADIUS_IN_METERS = 6372800
 
 # Constants for the Geohash logic
 MIN_LATITUDE = -85.05112878
@@ -14,7 +14,7 @@ LONGITUDE_RANGE = MAX_LONGITUDE - MIN_LONGITUDE
 # Earth radius dictionary, updated with the precise meter value
 EARTH_RADIUS = {
     "m": EARTH_RADIUS_IN_METERS,
-    "km": 6372.797560856,
+    "km": 6372.8,
     "mi": 3959.87424911,
     "ft": 20908128.4808,
 }
