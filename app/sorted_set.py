@@ -81,10 +81,6 @@ class RedisSortedSet:
         return 1 if is_new else 0
 
     def geopos(self, member):
-        pos = self.geo_data.get(member)
-        if pos:
-            return pos
-
         score = self.zscore(member)
         if score is not None:
             try:
@@ -123,7 +119,14 @@ class RedisSortedSet:
         else:
             radius_meters = radius
 
-        for member, (lon, lat) in self.geo_data.items():
+        # O(N) scan. This is inefficient but simple.
+        # We must use geopos() to get the *decoded* (lossy) coords
+        for member in self.data:
+            pos = self.geopos(member)
+            if pos is None:
+                continue  # Should not happen if data is consistent
+
+            lon, lat = pos
             dist_meters = haversine_distance(center_lon, center_lat, lon, lat)
 
             if dist_meters <= radius_meters:
