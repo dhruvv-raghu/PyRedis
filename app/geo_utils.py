@@ -7,6 +7,9 @@ EARTH_RADIUS = {
     "ft": 20902231,
 }
 
+GEO_LONGITUDE_RANGE = (-180.0, 180.0)
+GEO_LATITUDE_RANGE = (-85.05112878, 85.05112878)
+
 
 def haversine_distance(lon1, lat1, lon2, lat2):
     lon1, lat1, lon2, lat2 = map(math.radians, [lon1, lat1, lon2, lat2])
@@ -26,3 +29,29 @@ def convert_distance(meters, unit):
         raise ValueError(f"Unsupported unit: {unit}")
 
     return meters / (EARTH_RADIUS[unit] / EARTH_RADIUS["m"])
+
+
+def geohash_encode_to_int(longitude, latitude, bit_depth=52):
+    geohash_int = 0
+    lat_range = list(GEO_LATITUDE_RANGE)
+    lon_range = list(GEO_LONGITUDE_RANGE)
+
+    for i in range(bit_depth):
+        if i % 2 == 0:
+            mid = (lon_range[0] + lon_range[1]) / 2.0
+            if longitude > mid:
+                geohash_int = (geohash_int << 1) | 1
+                lon_range[0] = mid
+            else:
+                geohash_int = (geohash_int << 1) | 0
+                lon_range[1] = mid
+        else:
+            mid = (lat_range[0] + lat_range[1]) / 2.0
+            if latitude > mid:
+                geohash_int = (geohash_int << 1) | 1
+                lat_range[0] = mid
+            else:
+                geohash_int = (geohash_int << 1) | 0
+                lat_range[1] = mid
+
+    return geohash_int

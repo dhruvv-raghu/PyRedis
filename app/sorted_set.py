@@ -1,5 +1,5 @@
 import math
-from app.geo_utils import haversine_distance
+from app.geo_utils import haversine_distance, geohash_encode_to_int
 
 
 class RedisSortedSet:
@@ -75,8 +75,8 @@ class RedisSortedSet:
         is_new = member not in self.geo_data
         self.geo_data[member] = (long_f, lat_f)
 
-        if is_new:
-            self.data[member] = 0.0
+        geohash_score = geohash_encode_to_int(long_f, lat_f)
+        self.data[member] = float(geohash_score)
 
         return 1 if is_new else 0
 
