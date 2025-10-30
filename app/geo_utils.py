@@ -30,18 +30,18 @@ def geohashGetLatDistance(lat1d, lat2d):
 
 
 def haversine_distance(lon1d, lat1d, lon2d, lat2d):
-    lon1r = deg_rad(lon1d)
-    lon2r = deg_rad(lon2d)
-    v = math.sin((lon2r - lon1r) / 2.0)
+    lon1r = deg_rad(lon1d);
+    lon2r = deg_rad(lon2d);
+    v = math.sin((lon2r - lon1r) / 2.0);
 
-    if v == 0.0:
+    if (v == 0.0):
         return geohashGetLatDistance(lat1d, lat2d)
 
-    lat1r = deg_rad(lat1d)
-    lat2r = deg_rad(lat2d)
-    u = math.sin((lat2r - lat1r) / 2.0)
-    a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v
-    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a))
+    lat1r = deg_rad(lat1d);
+    lat2r = deg_rad(lat2d);
+    u = math.sin((lat2r - lat1r) / 2.0);
+    a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v;
+    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a));
 
 
 # --- End of sample distance function ---
@@ -54,7 +54,7 @@ def convert_distance(meters, unit):
     return meters / (EARTH_RADIUS[unit] / EARTH_RADIUS["m"])
 
 
-# --- New Geohash Bit-Twiddling Functions ---
+# --- New Geohash Bit-Twiddling Functions from your sample ---
 
 def spread_int32_to_int64(v: int) -> int:
     v = v & 0xFFFFFFFF
@@ -74,8 +74,8 @@ def interleave(x: int, y: int) -> int:
 
 
 def geohash_encode_to_int(latitude: float, longitude: float, bit_depth=52) -> int:
-    normalized_latitude = 2 ** 26 * (latitude - MIN_LATITUDE) / LATITUDE_RANGE
-    normalized_longitude = 2 ** 26 * (longitude - MIN_LONGITUDE) / LONGITUDE_RANGE
+    normalized_latitude = (2 ** 26) * (latitude - MIN_LATITUDE) / LATITUDE_RANGE
+    normalized_longitude = (2 ** 26) * (longitude - MIN_LONGITUDE) / LONGITUDE_RANGE
 
     normalized_latitude = int(normalized_latitude)
     normalized_longitude = int(normalized_longitude)
