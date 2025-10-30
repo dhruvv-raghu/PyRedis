@@ -35,7 +35,7 @@ def handle_geodist(connection, args):
         if distance is None:
             connection.send(b"$-1\r\n")
         else:
-            dist_str = f"{distance:.4f}"
+            dist_str = str(distance)
             dist_bytes = dist_str.encode('utf-8')
             response = f"${len(dist_bytes)}\r\n".encode('utf-8')
             response += dist_bytes + b"\r\n"
