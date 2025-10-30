@@ -31,7 +31,7 @@ def handle_geopos(connection, args):
     response = f"*{len(results)}\r\n".encode('utf-8')
     for pos in results:
         if pos is None:
-            response += b"$-1\r\n"  # (nil)
+            response += b"*-1\r\n"  # (nil)
         else:
             # pos is (long, lat)
             longitude_str = str(pos[0])
