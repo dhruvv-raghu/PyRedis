@@ -1,5 +1,6 @@
 import math
 
+
 # Use the exact radius from the sample code
 EARTH_RADIUS_IN_METERS = 6372797.560856
 
