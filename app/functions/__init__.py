@@ -10,7 +10,7 @@ from .replication import replconf, psync, wait
 from .server import config
 from .keys import keys
 from .pubsub import publish
-from .sorted_set import zadd, zrank, zrange
+from .sorted_set import zadd, zrank, zrange, zrem, zcard, zscore
 
 
 
