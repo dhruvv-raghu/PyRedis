@@ -67,6 +67,11 @@ class RedisSortedSet:
         except ValueError:
             raise ValueError("longitude or latitude is not a float")
 
+        if not (-180 <= long_f <= 180):
+            raise ValueError("invalid longitude")
+        if not (-85.05112878 <= lat_f <= 85.05112878):
+            raise ValueError("invalid latitude")
+
         is_new = member not in self.geo_data
         self.geo_data[member] = (long_f, lat_f)
 

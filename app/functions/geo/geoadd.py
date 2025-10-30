@@ -1,6 +1,6 @@
 import app.storage as storage
 from ..registry import register_command
-from app.sorted_set import RedisSortedSet  # Use the ZSET class
+from app.sorted_set import RedisSortedSet
 
 
 @register_command('geoadd')
@@ -33,7 +33,13 @@ def handle_geoadd(connection, args):
                 member = geo_triplets[i + 2]
                 added_count += zset.geoadd(longitude, latitude, member)
         except ValueError as e:
-            connection.send(b"-ERR value is not a valid float\r\n")
+            err_str = str(e)
+            if "not a float" in err_str:
+                connection.send(b"-ERR value is not a valid float\r\n")
+            elif "invalid longitude" in err_str or "invalid latitude" in err_str:
+                connection.send(b"-ERR invalid longitude,latitude pair\r\n")
+            else:
+                connection.send(f"-ERR {err_str}\r\n".encode('utf-8'))
             return
         except IndexError:
             connection.send(b"-ERR syntax error\r\n")
