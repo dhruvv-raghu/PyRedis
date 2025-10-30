@@ -48,6 +48,10 @@ class ClientHandler:
             self.handle_subscribe(args)
             return
 
+        if command_name == 'unsubscribe':
+            self.handle_unsubscribe(args)
+            return
+
         if self.is_in_pubsub_mode and command_name == 'ping':
             self.handle_pubsub_ping(args)
             return
@@ -119,9 +123,35 @@ class ClientHandler:
             resp += f":{len(self.subscribed_channels)}\r\n".encode('utf-8')
             self.connection.send(resp)
 
+    def handle_unsubscribe(self, channels):
+        if not self.is_in_pubsub_mode:
+            self.connection.send(b"-ERR 'unsubscribe' without 'subscribe'\r\n")
+            return
+
+        if not channels:
+            channels_to_unsub = list(self.subscribed_channels)
+        else:
+            channels_to_unsub = [ch for ch in channels if ch in self.subscribed_channels]
+
+        if not channels_to_unsub and not channels:
+            resp = b"*3\r\n$11\r\nunsubscribe\r\n$-1\r\n:0\r\n"
+            self.connection.send(resp)
+            return
+
+        pubsub_store.unsubscribe(self.connection, channels_to_unsub)
+        self.subscribed_channels.difference_update(channels_to_unsub)
+
+        for channel in channels_to_unsub:
+            resp = b"*3\r\n"
+            resp += b"$11\r\nunsubscribe\r\n"
+            resp += f"${len(channel)}\r\n{channel}\r\n".encode('utf-8')
+            resp += f":{len(self.subscribed_channels)}\r\n".encode('utf-8')
+            self.connection.send(resp)
+
+        if not self.subscribed_channels:
+            self.is_in_pubsub_mode = False
+
     def handle_pubsub_ping(self, args):
-        # --- THIS IS THE FIX ---
-        # PING in subscribed mode returns ["pong", "<arg>"] or ["pong", ""]
 
         reply_msg = b""  # Default second element is empty string
         if args:
@@ -132,7 +162,6 @@ class ClientHandler:
         resp += f"${len(reply_msg)}\r\n".encode('utf-8')  # Element 1 is "" or the arg
         resp += reply_msg + b"\r\n"
         self.connection.send(resp)
-        # --- END OF FIX ---
 
     def execute_transaction(self):
         self.in_transaction = False
