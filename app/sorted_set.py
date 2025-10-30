@@ -1,8 +1,8 @@
 import math
+from app.geo_utils import haversine_distance
 
 
 class RedisSortedSet:
-
     def __init__(self):
         self.data = {}
         self.geo_data = {}
@@ -24,6 +24,7 @@ class RedisSortedSet:
 
     def zrange(self, start, stop):
         sorted_items = self._get_sorted_items()
+
         py_start = start
         py_stop = None
 
@@ -33,7 +34,6 @@ class RedisSortedSet:
             py_stop = stop + 1
 
         sliced_items = sorted_items[py_start:py_stop]
-
         return [(member, score) for member, score in sliced_items]
 
     def zrank(self, member):
@@ -41,11 +41,9 @@ class RedisSortedSet:
             return None
 
         sorted_items = self._get_sorted_items()
-
         for i, (m, s) in enumerate(sorted_items):
             if m == member:
                 return i
-
         return None
 
     def zcard(self):
@@ -79,3 +77,39 @@ class RedisSortedSet:
 
     def geopos(self, member):
         return self.geo_data.get(member)
+
+    def geodist(self, member1, member2, unit):
+        pos1 = self.geopos(member1)
+        pos2 = self.geopos(member2)
+
+        if pos1 is None or pos2 is None:
+            return None
+
+        lon1, lat1 = pos1
+        lon2, lat2 = pos2
+
+        meters = haversine_distance(lon1, lat1, lon2, lat2)
+
+        if unit.lower() == "m":
+            return meters
+
+        from app.geo_utils import convert_distance
+        return convert_distance(meters, unit)
+
+    def geosearch(self, center_lon, center_lat, radius, unit):
+        results = []
+        radius_meters = 0
+
+        from app.geo_utils import convert_distance, EARTH_RADIUS
+        if unit.lower() != "m":
+            radius_meters = radius * (EARTH_RADIUS[unit.lower()] / EARTH_RADIUS["m"])
+        else:
+            radius_meters = radius
+
+        for member, (lon, lat) in self.geo_data.items():
+            dist_meters = haversine_distance(center_lon, center_lat, lon, lat)
+
+            if dist_meters <= radius_meters:
+                results.append((member, dist_meters))
+
+        return results
