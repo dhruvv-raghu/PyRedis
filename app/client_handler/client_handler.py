@@ -48,6 +48,10 @@ class ClientHandler:
             self.handle_subscribe(args)
             return
 
+        if self.is_in_pubsub_mode and command_name == 'ping':
+            self.handle_pubsub_ping(args)
+            return
+
         if command_name == 'replconf' and len(args) >= 2 and args[0].lower() == 'ack':
             try:
                 offset = int(args[1])
@@ -114,6 +118,17 @@ class ClientHandler:
             resp += f"${len(channel)}\r\n{channel}\r\n".encode('utf-8')
             resp += f":{len(self.subscribed_channels)}\r\n".encode('utf-8')
             self.connection.send(resp)
+
+    def handle_pubsub_ping(self, args):
+        reply_msg = b"pong"
+        if args:
+            reply_msg = args[0].encode('utf-8')
+
+        resp = b"*2\r\n"
+        resp += b"$4\r\nping\r\n"
+        resp += f"${len(reply_msg)}\r\n".encode('utf-8')
+        resp += reply_msg + b"\r\n"
+        self.connection.send(resp)
 
     def execute_transaction(self):
         self.in_transaction = False
