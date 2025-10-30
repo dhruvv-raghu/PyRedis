@@ -1,9 +1,7 @@
 import math
 
-# Use the exact radius from the sample code
+# --- Constants ---
 EARTH_RADIUS_IN_METERS = 6372797.560856
-
-# Constants for the new Geohash logic
 MIN_LATITUDE = -85.05112878
 MAX_LATITUDE = 85.05112878
 MIN_LONGITUDE = -180.0
@@ -20,20 +18,26 @@ EARTH_RADIUS = {
 }
 
 
+# --- Distance Calculation ---
+
 def deg_rad(deg):
+    """Convert degrees to radians."""
     return deg * math.pi / 180.0
 
 
 def geohashGetLatDistance(lat1d, lat2d):
+    """Compute north–south distance (latitude difference only)."""
     return EARTH_RADIUS_IN_METERS * abs(deg_rad(lat2d) - deg_rad(lat1d))
 
 
 def haversine_distance(lon1d, lat1d, lon2d, lat2d):
+    """Compute great-circle distance between two coordinates."""
     lon1r = deg_rad(lon1d)
     lon2r = deg_rad(lon2d)
     v = math.sin((lon2r - lon1r) / 2.0)
 
-    if (v == 0.0):
+    # Optimization: if longitude difference is 0, use latitude-only distance
+    if v == 0.0:
         return geohashGetLatDistance(lat1d, lat2d)
 
     lat1r = deg_rad(lat1d)
@@ -44,6 +48,7 @@ def haversine_distance(lon1d, lat1d, lon2d, lat2d):
 
 
 def convert_distance(meters, unit):
+    """Converts distance from meters to the specified unit."""
     unit = unit.lower()
     if unit not in EARTH_RADIUS:
         raise ValueError(f"Unsupported unit: {unit}")
@@ -51,7 +56,7 @@ def convert_distance(meters, unit):
     return meters / (EARTH_RADIUS[unit] / EARTH_RADIUS["m"])
 
 
-# --- Geohash Bit-Twiddling Functions ---
+# --- Geohash Encoding (Bit-Twiddling) ---
 
 def spread_int32_to_int64(v: int) -> int:
     v = v & 0xFFFFFFFF
@@ -80,6 +85,8 @@ def geohash_encode_to_int(latitude: float, longitude: float) -> int:
 
     return interleave(lat_int, lon_int)
 
+
+# --- Geohash Decoding (Bit-Twiddling) ---
 
 def compact_int64_to_int32(v: int) -> int:
     v = v & 0x5555555555555555
