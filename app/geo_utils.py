@@ -24,27 +24,24 @@ def deg_rad(deg):
     return deg * math.pi / 180.0
 
 
-# --- Use the sample code's distance function ---
 def geohashGetLatDistance(lat1d, lat2d):
     return EARTH_RADIUS_IN_METERS * abs(deg_rad(lat2d) - deg_rad(lat1d))
 
 
 def haversine_distance(lon1d, lat1d, lon2d, lat2d):
-    lon1r = deg_rad(lon1d);
-    lon2r = deg_rad(lon2d);
-    v = math.sin((lon2r - lon1r) / 2.0);
+    lon1r = deg_rad(lon1d)
+    lon2r = deg_rad(lon2d)
+    v = math.sin((lon2r - lon1r) / 2.0)
 
     if (v == 0.0):
         return geohashGetLatDistance(lat1d, lat2d)
 
-    lat1r = deg_rad(lat1d);
-    lat2r = deg_rad(lat2d);
-    u = math.sin((lat2r - lat1r) / 2.0);
-    a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v;
-    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a));
+    lat1r = deg_rad(lat1d)
+    lat2r = deg_rad(lat2d)
+    u = math.sin((lat2r - lat1r) / 2.0)
+    a = u * u + math.cos(lat1r) * math.cos(lat2r) * v * v
+    return 2.0 * EARTH_RADIUS_IN_METERS * math.asin(math.sqrt(a))
 
-
-# --- End of sample distance function ---
 
 def convert_distance(meters, unit):
     unit = unit.lower()
@@ -54,7 +51,7 @@ def convert_distance(meters, unit):
     return meters / (EARTH_RADIUS[unit] / EARTH_RADIUS["m"])
 
 
-# --- New Geohash Bit-Twiddling Functions from your sample ---
+# --- Geohash Bit-Twiddling Functions ---
 
 def spread_int32_to_int64(v: int) -> int:
     v = v & 0xFFFFFFFF
@@ -73,14 +70,15 @@ def interleave(x: int, y: int) -> int:
     return x | y_shifted
 
 
-def geohash_encode_to_int(latitude: float, longitude: float, bit_depth=52) -> int:
-    normalized_latitude = (2 ** 26) * (latitude - MIN_LATITUDE) / LATITUDE_RANGE
-    normalized_longitude = (2 ** 26) * (longitude - MIN_LONGITUDE) / LONGITUDE_RANGE
+def geohash_encode_to_int(latitude: float, longitude: float) -> int:
+    power_26 = 1 << 26
+    normalized_latitude = power_26 * (latitude - MIN_LATITUDE) / LATITUDE_RANGE
+    normalized_longitude = power_26 * (longitude - MIN_LONGITUDE) / LONGITUDE_RANGE
 
-    normalized_latitude = int(normalized_latitude)
-    normalized_longitude = int(normalized_longitude)
+    lat_int = int(normalized_latitude)
+    lon_int = int(normalized_longitude)
 
-    return interleave(normalized_latitude, normalized_longitude)
+    return interleave(lat_int, lon_int)
 
 
 def compact_int64_to_int32(v: int) -> int:
@@ -94,15 +92,16 @@ def compact_int64_to_int32(v: int) -> int:
 
 
 def convert_grid_numbers_to_coordinates(grid_latitude_number, grid_longitude_number):
-    grid_latitude_min = MIN_LATITUDE + LATITUDE_RANGE * (grid_latitude_number / (2 ** 26))
+    power_26 = 1 << 26
+    grid_latitude_min = MIN_LATITUDE + LATITUDE_RANGE * (grid_latitude_number / power_26)
     grid_latitude_max = MIN_LATITUDE + LATITUDE_RANGE * (
-            (grid_latitude_number + 1) / (2 ** 26)
+            (grid_latitude_number + 1) / power_26
     )
     grid_longitude_min = MIN_LONGITUDE + LONGITUDE_RANGE * (
-            grid_longitude_number / (2 ** 26)
+            grid_longitude_number / power_26
     )
     grid_longitude_max = MIN_LONGITUDE + LONGITUDE_RANGE * (
-            (grid_longitude_number + 1) / (2 ** 26)
+            (grid_longitude_number + 1) / power_26
     )
 
     latitude = (grid_latitude_min + grid_latitude_max) / 2
@@ -110,7 +109,7 @@ def convert_grid_numbers_to_coordinates(grid_latitude_number, grid_longitude_num
     return (longitude, latitude)
 
 
-def geohash_decode_to_long_lat(geo_code: int, bit_depth=52):
+def geohash_decode_to_long_lat(geo_code: int) -> tuple[float, float]:
     y = geo_code >> 1
     x = geo_code
 
