@@ -75,7 +75,7 @@ class RedisSortedSet:
         is_new = member not in self.geo_data
         self.geo_data[member] = (long_f, lat_f)
 
-        geohash_score = geohash_encode_to_int(long_f, lat_f)
+        geohash_score = geohash_encode_to_int(lat_f, long_f)
         self.data[member] = float(geohash_score)
 
         return 1 if is_new else 0
