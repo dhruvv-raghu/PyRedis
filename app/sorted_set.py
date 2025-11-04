@@ -2,6 +2,7 @@ import math
 from app.geo_utils import haversine_distance, geohash_encode_to_int, geohash_decode_to_long_lat
 
 
+
 class RedisSortedSet:
     def __init__(self):
         self.data = {}
